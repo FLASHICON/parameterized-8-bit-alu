@@ -5,7 +5,7 @@ Yosys 0.33 with ABC technology mapping.
 
 ## Synthesis Command
 ```bash
-yosys -p "read_verilog -sv rtl/*.sv; synth -top alu8 -flatten; abc -g AND,NAND,OR,NOR,XOR,XNOR; opt_clean; stat; write_verilog -noattr synthesis/alu8_netlist.v"
+bash synthesis/run_synth.sh
 ```
 ## Results
 - Total mapped cells: 370

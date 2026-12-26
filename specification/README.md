@@ -23,8 +23,8 @@ Combinational ALU with a parameterized data width (default 8 bits). It has no cl
 | 2 | AND | a & b |
 | 3 | OR | a \| b |
 | 4 | XOR | a ^ b |
-| 5 | LSHIFT | a shifted left by b[2:0] at width 8 |
-| 6 | RSHIFT | a shifted right by b[2:0] at width 8, zero filled |
+| 5 | SHL | a shifted left by the low clog2(WIDTH) bits of b |
+| 6 | SHR | a shifted right by the low clog2(WIDTH) bits of b, zero filled |
 | 7 | EQUAL | 1 if a equals b |
 | 8 | GREATER | 1 if a > b, unsigned |
 | 9 | LESS | 1 if a < b, unsigned |

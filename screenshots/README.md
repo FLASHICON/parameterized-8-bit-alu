@@ -1,1 +1,15 @@
-Put proof screenshots here with the exact names in _FOR_CLAUDE/PROJECT_GUIDE.md (01_lint_clean.png, 02_simulation_pass.png, ...).
+# Verification Screenshots
+
+This directory contains visual evidence from the ALU verification and synthesis flow.
+
+| File | Description |
+|---|---|
+| `01_lint_clean.png` | Verilator lint completed without warnings |
+| `02_simulation_pass.png` | RTL simulation passed all 1662 test vectors |
+| `03_waveform.png` | GTKWave simulation waveform |
+| `04_validation_pass.png` | Python reference-model validation |
+| `05_cocotb_pass.png` | Cocotb regression result |
+| `08_yosys_stat.png` | Yosys synthesis statistics |
+| `09_schematic.png` | Synthesized RTL schematic |
+| `10_gate_level_pass.png` | Gate-level simulation result |
+| `27_eda_playground.png` | EDA Playground simulation result |
