@@ -1,0 +1,19 @@
+5. Printing statistics.
+
+=== alu8 ===
+
+   Number of wires:                369
+   Number of wire bits:            395
+   Number of public wires:          10
+   Number of public wire bits:      36
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                370
+     $_AND_                        105
+     $_NAND_                       177
+     $_NOR_                         17
+     $_NOT_                         15
+     $_OR_                          44
+     $_XNOR_                         7
+     $_XOR_                          5

@@ -1,0 +1,17 @@
+{
+  "name": "Parameterized 8-bit ALU",
+  "slug": "parameterized-8-bit-alu",
+  "top": "alu8",
+  "repo": "https://github.com/FLASHICON/parameterized-8-bit-alu",
+  "website": "https://flashicon-first-project-of-dhruvalmistry.netlify.app",
+  "github": "https://github.com/dhruvalmistry07",
+  "linkedin": "https://www.linkedin.com/in/dhruvalmistry07/",
+  "org": "https://github.com/FLASHICON",
+  "license": "MIT",
+  "theme": [
+    "sky blue",
+    "#38bdf8",
+    "#0ea5e9",
+    "#7dd3fc"
+  ]
+}

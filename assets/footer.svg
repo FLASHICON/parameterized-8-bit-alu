@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" width="1200" height="120" role="img" aria-label="Footer">
+<defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#0ea5e9"/><stop offset=".5" stop-color="#38bdf8"/><stop offset="1" stop-color="#7dd3fc"/></linearGradient>
+<filter id="glow" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect width="1200" height="120" fill="#070a12"/>
+<rect x="6" y="6" width="1188" height="108" rx="12" fill="none" stroke="url(#g)" stroke-width="2.2" filter="url(#glow)"><animate attributeName="stroke-opacity" values="1;.5;1" dur="4s" repeatCount="indefinite"/></rect>
+<path d="M0 98 C200 70 300 120 500 98 S800 70 1000 98 S1150 110 1200 98" fill="none" stroke="url(#g)" stroke-width="2.5" opacity=".7"><animate attributeName="stroke-dasharray" values="0 1300;650 650;1300 0" dur="5s" repeatCount="indefinite"/></path>
+<text x="600" y="50" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-weight="700" font-size="24" fill="url(#g)" filter="url(#glow)">Designed and developed by Dhruval Mistry</text>
+<text x="600" y="78" text-anchor="middle" font-family="Consolas, Menlo, monospace" font-size="14" fill="#cbd5e1" letter-spacing="2">github.com/dhruvalmistry07  |  github.com/FLASHICON  |  MIT License 2026</text>
+</svg>

@@ -1,0 +1,15 @@
+_FOR_CLAUDE/
+obj_dir/
+verification/obj_dir/
+*.vvp
+
+# Local environment and generated binaries
+.venv/
+.vscode/
+alu8_sim
+
+# Generated simulation and cache files
+verification/cocotb/sim_build/
+verification/cocotb/__pycache__/
+*.pyc
+.~lock.*

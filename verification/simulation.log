@@ -1,0 +1,3 @@
+TOTAL=1662 PASSED=1662 FAILED=0
+ALU TEST PASSED
+- verification/tb_alu8.sv:93: Verilog $finish

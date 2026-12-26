@@ -1,0 +1,4 @@
+VCD info: dumpfile verification/waveform.vcd opened for output.
+TOTAL=1662 PASSED=1662 FAILED=0
+ALU TEST PASSED
+verification/tb_alu8.sv:93: $finish called at 16620000 (1ps)

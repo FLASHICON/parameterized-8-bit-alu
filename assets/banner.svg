@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 260" width="1200" height="260" role="img" aria-label="Parameterized 8-bit ALU">
+<defs>
+<linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#0ea5e9"/><stop offset=".5" stop-color="#38bdf8"/><stop offset="1" stop-color="#7dd3fc"/></linearGradient>
+<radialGradient id="bg" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#0ea5e9" stop-opacity=".28"/><stop offset="1" stop-color="#070a12"/></radialGradient>
+<filter id="glow" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="1200" height="260" fill="#070a12"/><rect width="1200" height="260" fill="url(#bg)"/>
+<rect x="6" y="6" width="1188" height="248" rx="14" fill="none" stroke="url(#g)" stroke-width="2.5" filter="url(#glow)"><animate attributeName="stroke-opacity" values="1;.55;1" dur="4s" repeatCount="indefinite"/></rect>
+<path d="M0 205 H120 V175 H240 V205 H330 V175 H470 V205 H560 V175 H640 V205 H780 V175 H900 V205 H980 V175 H1100 V205 H1200" fill="none" stroke="url(#g)" stroke-width="3" stroke-dasharray="14 10" filter="url(#glow)" opacity=".85"><animate attributeName="stroke-dashoffset" from="0" to="-96" dur="3.2s" repeatCount="indefinite"/></path>
+<path d="M0 232 C150 214 250 250 400 232 S650 214 800 232 S1050 250 1200 232" fill="none" stroke="#7dd3fc" stroke-width="2" opacity=".5"><animate attributeName="d" dur="6s" repeatCount="indefinite" values="M0 232 C150 214 250 250 400 232 S650 214 800 232 S1050 250 1200 232;M0 232 C150 250 250 214 400 232 S650 250 800 232 S1050 214 1200 232;M0 232 C150 214 250 250 400 232 S650 214 800 232 S1050 250 1200 232"/></path>
+<text x="600" y="98" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-weight="800" font-size="52" fill="url(#g)" filter="url(#glow)">Parameterized 8-bit ALU</text>
+<text x="600" y="140" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="20" fill="#e6edf7" opacity=".92">A parameterized SystemVerilog ALU with ten operations, flags and a self-checking testbench.</text>
+<text x="600" y="172" text-anchor="middle" font-family="Consolas, Menlo, monospace" font-size="15" fill="#7dd3fc" letter-spacing="3">DIGITAL VLSI  |  DHRUVAL MISTRY  |  FLASHICON</text>
+<circle r="5" fill="#38bdf8" filter="url(#glow)"><animateMotion dur="7s" repeatCount="indefinite" path="M0 190 H1200"/></circle>
+</svg>
