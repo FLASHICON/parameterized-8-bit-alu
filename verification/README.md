@@ -27,6 +27,7 @@ Gate-level simulation:
 - `validation-results.csv`: Validation data
 - `waveform.vcd`: GTKWave waveform data
 - `../screenshots/03_waveform.png`: Waveform screenshot
+- `waveform.png`: Copy of the GTKWave screenshot required for project evidence
 
 ## Results
 

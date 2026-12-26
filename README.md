@@ -335,6 +335,26 @@ parameterized-8-bit-alu/
 └── README.md
 ```
 
+## Verification Screenshots
+
+### Verification Results
+
+![Verilator Lint](screenshots/01_lint_clean.png)
+![RTL Simulation](screenshots/02_simulation_pass.png)
+![GTKWave Waveform](screenshots/03_waveform.png)
+![Python Validation](screenshots/04_validation_pass.png)
+![Cocotb Regression](screenshots/05_cocotb_pass.png)
+
+### Synthesis and Gate-Level Results
+
+![Yosys Statistics](screenshots/08_yosys_stat.png)
+![Synthesized Schematic](screenshots/09_schematic.png)
+![Gate-Level Simulation](screenshots/10_gate_level_pass.png)
+
+### EDA Playground
+
+![EDA Playground](screenshots/27_eda_playground.png)
+
 ---
 
 ## Technology Stack
