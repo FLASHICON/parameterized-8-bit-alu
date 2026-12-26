@@ -14,3 +14,4 @@ This directory contains visual evidence from the ALU verification and synthesis 
 | `09_schematic.png` | Synthesized RTL schematic |
 | `10_gate_level_pass.png` | Gate-level simulation result |
 | `27_eda_playground.png` | EDA Playground simulation result |
+| `28_github_repo.png` | GitHub repository after project push |

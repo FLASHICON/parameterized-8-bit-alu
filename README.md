@@ -354,6 +354,7 @@ parameterized-8-bit-alu/
 ### EDA Playground
 
 ![EDA Playground](screenshots/27_eda_playground.png)
+![GitHub Repository](screenshots/28_github_repo.png)
 
 ---
 
