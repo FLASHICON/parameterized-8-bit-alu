@@ -22,7 +22,7 @@
  Yosys 0.33 (git sha1 2584903a060)
 
 
--- Running command `read_verilog -sv rtl/*.sv; synth -top alu8 -flatten; abc -g AND,NAND,OR,NOR,XOR,XNOR; opt_clean; stat; write_verilog -noattr synthesis/alu8_netlist.v' --
+-- Running command `read_verilog -sv rtl/*.sv; synth -top alu8 -flatten; abc -g AND,NAND,OR,NOR,XOR,XNOR; opt_clean; tee -o synthesis/stat.txt stat; write_verilog -noattr synthesis/alu8_netlist.v' --
 
 1. Executing Verilog-2005 frontend: rtl/alu8.sv
 Parsing SystemVerilog input from `rtl/alu8.sv' to AST representation.
@@ -640,6 +640,6 @@ Removed 0 unused cells and 370 unused wires.
 6.2. Executing DEMUXMAP pass.
 Dumping module `\alu8'.
 
-End of script. Logfile hash: a7173a5ee4, CPU: user 0.45s system 0.03s, MEM: 16.59 MB peak
+End of script. Logfile hash: 28ba16ee81, CPU: user 0.36s system 0.02s, MEM: 16.42 MB peak
 Yosys 0.33 (git sha1 2584903a060)
-Time spent: 40% 2x abc (0 sec), 14% 23x opt_expr (0 sec), ...
+Time spent: 41% 2x abc (0 sec), 15% 23x opt_expr (0 sec), ...
