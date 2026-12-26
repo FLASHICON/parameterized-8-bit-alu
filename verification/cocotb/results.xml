@@ -1,6 +1,6 @@
 <testsuites name="results">
   <testsuite name="all" package="all">
-    <property name="random_seed" value="1798272616" />
-    <testcase name="alu_test" classname="test_alu8" file="/home/known/vlsi/parameterized-8-bit-alu/verification/cocotb/test_alu8.py" lineno="5" time="0.14664697647094727" sim_time_ns="16620.001" ratio_time="113333.40379706121" />
+    <property name="random_seed" value="1798301291" />
+    <testcase name="alu_test" classname="test_alu8" file="/home/known/vlsi/parameterized-8-bit-alu/verification/cocotb/test_alu8.py" lineno="5" time="0.1835947036743164" sim_time_ns="16620.001" ratio_time="90525.49266063071" />
   </testsuite>
 </testsuites>

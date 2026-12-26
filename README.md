@@ -114,7 +114,7 @@ Every CPU, microcontroller and digital signal processing datapath contains one o
 | **Arithmetic** | `ADD` | `a + b` | Binary addition |
 | **Arithmetic** | `SUB` | `a - b` | Binary subtraction |
 | **Logic** | `AND` | `a & b` | Bitwise AND |
-| **Logic** | `OR` | `A \| B` | Bitwise OR |
+| **Logic** | `OR` | `a \| b` | Bitwise OR |
 | **Logic** | `XOR` | `a ^ b` | Bitwise exclusive OR |
 | **Shift** | `SHL` | `a << n` | Logical left shift |
 | **Shift** | `SHR` | `a >> n` | Logical right shift |
@@ -279,7 +279,7 @@ The `WIDTH` parameter sets the size of `a`, `b` and `result` in one place, so th
 | `16` | 16-bit | `0` to `65,535` |
 | `32` | 32-bit | `0` to `4,294,967,295` |
 
-The RTL requires `WIDTH >= 2`. WIDTH=16 and WIDTH=32 have passed basic smoke tests; the full 1662-vector regression is currently run at WIDTH=8. Override the parameter when instantiating the ALU:
+The RTL requires `WIDTH >= 2`. The 1662-vector regression is run at WIDTH=8 only. Override the parameter when instantiating the ALU:
 
 ```systemverilog
 alu8 #(.WIDTH(16)) u_alu16 (
@@ -300,6 +300,8 @@ alu8 #(.WIDTH(16)) u_alu16 (
 
 #### Worked example
 
+Inputs: `a = 25`, `b = 10`.
+
 | Operation | Expected result |
 |:--|:--|
 | `ADD` | `35` (`8'b0010_0011`) |
@@ -317,6 +319,9 @@ alu8 #(.WIDTH(16)) u_alu16 (
 
 ```text
 parameterized-8-bit-alu/
+├── assets/
+├── docs/
+├── specification/
 ├── rtl/alu8.sv
 ├── verification/
 │   ├── tb_alu8.sv
@@ -348,10 +353,12 @@ parameterized-8-bit-alu/
 ### Synthesis and Gate-Level Results
 
 ![Yosys Statistics](screenshots/08_yosys_stat.png)
-![Synthesized Schematic](screenshots/09_schematic.png)
+![RTL Schematic](screenshots/09_schematic.png)
 ![Gate-Level Simulation](screenshots/10_gate_level_pass.png)
 
 ### EDA Playground
+
+The EDA Playground version uses a separate copy of the testbench without CSV output.
 
 ![EDA Playground](screenshots/27_eda_playground.png)
 ![GitHub Repository](screenshots/28_github_repo.png)
@@ -378,11 +385,14 @@ parameterized-8-bit-alu/
 | Verilator | RTL simulation | 5.x or later |
 | GTKWave | Waveform viewer | Any recent |
 | Yosys | RTL synthesis | Any recent |
+| Icarus Verilog | Cross-check and gate-level simulation | 12.0 used |
+| Python 3 and cocotb | Reference model and regression | cocotb 1.9.2 |
+| g++ and make | Build for Verilator | Any recent |
 
 ```bash
 # Ubuntu / Debian
 sudo apt update
-sudo apt install verilator gtkwave yosys
+sudo apt install verilator iverilog gtkwave yosys python3 g++ make
 ```
 
 #### 1. Clone
@@ -426,7 +436,7 @@ bash synthesis/run_synth.sh
 | Gate-level simulation | PASS (1662/1662) |
 | Verilator lint | PASS (0 warnings) |
 
-The testbench applies test vectors to the ALU and checks the outputs of every functional unit. Results are then inspected as waveforms in GTKWave.
+The testbench applies directed and 1000 random test vectors to the ALU and checks the outputs of every functional unit. Results are then inspected as waveforms in GTKWave.
 
 ```mermaid
 flowchart LR
@@ -499,7 +509,7 @@ flowchart LR
 | Step | Command | Purpose |
 |:--|:--|:--|
 | Read | `read_verilog -sv` | Loads the SystemVerilog RTL |
-| Synthesize | `synth -top alu8` | Elaborates and maps the design to generic gates |
+| Synthesize | `synth -top alu8 -flatten; abc -g AND,NAND,OR,NOR,XOR,XNOR` | Elaborates and maps the design to generic gates |
 | Report | `stat` | Prints cell and wire statistics |
 | Export | `write_verilog` | Writes the gate-level netlist |
 
@@ -534,7 +544,7 @@ flowchart LR
 | **Verification** | Simulation-based, with directed test vectors and waveform inspection |
 
 #### Current limitations
-- Zero, carry and overflow status flags are implemented
+- Regression covers WIDTH=8 only
 - No pipelining, so the output is a direct combinational function of the inputs
 - Verified through simulation only, with no formal verification
 
@@ -577,7 +587,7 @@ alu8 #(.WIDTH(32)) u_alu32 (
 | Problem | Likely cause | Fix |
 |:--|:--|:--|
 | `--binary` option not recognized | Verilator version is older than 5.x | Upgrade Verilator to 5.x or later |
-| `waves.vcd` is not generated | Tracing is not enabled | Build with `--trace` and make sure the testbench calls `$dumpfile` and `$dumpvars` |
+| `waveform.vcd` is not generated | Tracing is not enabled | Build with `--trace` and make sure the testbench calls `$dumpfile` and `$dumpvars` |
 | Yosys cannot find the top module | `-top` name does not match the module name | Use the exact module name `alu8` from `rtl/alu8.sv` |
 | Simulation fails to start | Testbench top name mismatch | Make sure `--top-module` matches the testbench module name |
 | Unexpected result on `SUB` | Operand ordering or unsigned wrap-around | Check the `a - b` order and remember results wrap at `WIDTH` bits |
@@ -642,7 +652,6 @@ flowchart LR
 - Add arithmetic right shift and rotate operations
 - Add a multiplier unit
 - Add a registered (pipelined) output variant
-- Add self-checking randomized tests
 - Run the design through an RTL-to-GDSII flow (OpenLane)
 
 ---
@@ -681,7 +690,8 @@ This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) f
 <div align="center">
 
 **Dhruval Mistry**
-\n[LinkedIn](https://www.linkedin.com/in/dhruvalmistry07/)
+
+[LinkedIn](https://www.linkedin.com/in/dhruvalmistry07/)
 
 [![GitHub](https://img.shields.io/badge/GitHub-dhruvalmistry07-38bdf8?style=for-the-badge&logo=github&labelColor=0a0e17)](https://github.com/dhruvalmistry07)
 
