@@ -1,0 +1,70 @@
+{
+ "killed": 16,
+ "total": 16,
+ "mutants": [
+  {
+   "mutant": "sum_carry output tied to 0",
+   "result": "killed"
+  },
+  {
+   "mutant": "SUB borrow inverted",
+   "result": "killed"
+  },
+  {
+   "mutant": "ADD overflow ignores sign of sum",
+   "result": "killed"
+  },
+  {
+   "mutant": "SUB overflow uses wrong sign test",
+   "result": "killed"
+  },
+  {
+   "mutant": "SUB operands swapped",
+   "result": "killed"
+  },
+  {
+   "mutant": "XOR replaced by OR",
+   "result": "killed"
+  },
+  {
+   "mutant": "AND replaced by NAND",
+   "result": "killed"
+  },
+  {
+   "mutant": "shift left amount uses wrong bits",
+   "result": "killed"
+  },
+  {
+   "mutant": "shift right becomes arithmetic",
+   "result": "killed"
+  },
+  {
+   "mutant": "GREATER true for equal operands",
+   "result": "killed"
+  },
+  {
+   "mutant": "LESS true for equal operands",
+   "result": "killed"
+  },
+  {
+   "mutant": "EQUAL compares only low bits",
+   "result": "killed"
+  },
+  {
+   "mutant": "GREATER compares signed",
+   "result": "killed"
+  },
+  {
+   "mutant": "zero flag inverted",
+   "result": "killed"
+  },
+  {
+   "mutant": "undefined opcodes return a",
+   "result": "killed"
+  },
+  {
+   "mutant": "OP_OR opcode moved",
+   "result": "killed"
+  }
+ ]
+}

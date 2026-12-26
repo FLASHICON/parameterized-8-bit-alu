@@ -1,5 +1,5 @@
-Startpoint: B[7] (input port clocked by vclk)
-Endpoint: R[7] (output port clocked by vclk)
+Startpoint: op[2] (input port clocked by vclk)
+Endpoint: result[6] (output port clocked by vclk)
 Path Group: vclk
 Path Type: min
 
@@ -7,12 +7,13 @@ Path Type: min
 -----------------------------------------------------------
    0.000    0.000   clock vclk (rise edge)
    0.000    0.000   clock network delay (ideal)
-   0.000    0.000 v input external delay
-   0.026    0.026 v B[7] (in)
-   0.068    0.094 ^ _328_/Y (sky130_fd_sc_hd__nand3_1)
-   0.097    0.191 v _336_/Y (sky130_fd_sc_hd__o211ai_1)
-   0.000    0.191 v R[7] (out)
-            0.191   data arrival time
+   0.000    0.000 ^ input external delay
+   0.062    0.062 ^ op[2] (in)
+   0.072    0.134 v _422_/Y (sky130_fd_sc_hd__nor4_1)
+   0.050    0.184 ^ _424_/Y (sky130_fd_sc_hd__nand2_1)
+   0.093    0.277 v _230_/Y (sky130_fd_sc_hd__o21ai_0)
+   0.000    0.277 v result[6] (out)
+            0.277   data arrival time
 
    0.000    0.000   clock vclk (rise edge)
    0.000    0.000   clock network delay (ideal)
@@ -21,8 +22,8 @@ Path Type: min
             0.000   data required time
 -----------------------------------------------------------
             0.000   data required time
-           -0.191   data arrival time
+           -0.277   data arrival time
 -----------------------------------------------------------
-            0.191   slack (MET)
+            0.277   slack (MET)
 
 
