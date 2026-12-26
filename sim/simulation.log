@@ -1,0 +1,13 @@
+RESULT worked_example PASS checks=8 errors=0
+RESULT arithmetic PASS checks=6 errors=0
+RESULT logic PASS checks=8 errors=0
+RESULT shift PASS checks=8 errors=0
+RESULT comparison PASS checks=9 errors=0
+RESULT undefined_opcodes PASS checks=12 errors=0
+RESULT exhaustive_8bit PASS checks=655360 errors=0
+RESULT width16_random PASS checks=20004 errors=0
+RESULT total PASS checks=675415 errors=0
+- tb/alu_tb.sv:150: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.055 devel
+- Verilator: $finish at 675us; walltime 0.178 s; speed 3.801 ms/s
+- Verilator: cpu 0.167 s on 1 threads; allocated 4 MB
