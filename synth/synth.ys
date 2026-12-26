@@ -1,0 +1,6 @@
+# Yosys generic synthesis. Run from the repository root:  yosys -s synth/synth.ys
+read_verilog -sv  rtl/alu.sv
+hierarchy -check -top alu
+synth -top alu
+tee -o synth/synth_report.txt stat -width
+write_verilog -noattr synth/alu_netlist.v

@@ -1,0 +1,208 @@
+{
+ "sim": {
+  "rc": 0,
+  "seconds": 0.29,
+  "results": [
+   {
+    "test": "worked_example",
+    "status": "PASS",
+    "checks": 8,
+    "errors": 0,
+    "extra": ""
+   },
+   {
+    "test": "arithmetic",
+    "status": "PASS",
+    "checks": 6,
+    "errors": 0,
+    "extra": ""
+   },
+   {
+    "test": "logic",
+    "status": "PASS",
+    "checks": 8,
+    "errors": 0,
+    "extra": ""
+   },
+   {
+    "test": "shift",
+    "status": "PASS",
+    "checks": 8,
+    "errors": 0,
+    "extra": ""
+   },
+   {
+    "test": "comparison",
+    "status": "PASS",
+    "checks": 9,
+    "errors": 0,
+    "extra": ""
+   },
+   {
+    "test": "undefined_opcodes",
+    "status": "PASS",
+    "checks": 12,
+    "errors": 0,
+    "extra": ""
+   },
+   {
+    "test": "exhaustive_8bit",
+    "status": "PASS",
+    "checks": 655360,
+    "errors": 0,
+    "extra": ""
+   },
+   {
+    "test": "width16_random",
+    "status": "PASS",
+    "checks": 20004,
+    "errors": 0,
+    "extra": ""
+   }
+  ],
+  "checks": 675415,
+  "errors": 0,
+  "passed": 8,
+  "tests": 8,
+  "vcd_bytes": 36622
+ },
+ "synth": {
+  "rc": 0,
+  "seconds": 6.05,
+  "cells": 272,
+  "wires": 269,
+  "wire_bits": 295,
+  "types": {
+   "$_ANDNOT_": 14,
+   "$_AND_": 86,
+   "$_MUX_": 23,
+   "$_NAND_": 93,
+   "$_NOR_": 6,
+   "$_NOT_": 1,
+   "$_ORNOT_": 18,
+   "$_OR_": 21,
+   "$_XNOR_": 4,
+   "$_XOR_": 6
+  }
+ },
+ "sky130": {
+  "rc": 0,
+  "area_um2": 1224.9248,
+  "cells": 215,
+  "seq": 0,
+  "types": {
+   "a211o_1": 1,
+   "a211oi_1": 7,
+   "a21boi_0": 1,
+   "a21o_1": 3,
+   "a21oi_1": 22,
+   "a221oi_1": 1,
+   "a311oi_1": 1,
+   "a31oi_1": 4,
+   "and2_1": 2,
+   "and3_1": 2,
+   "buf_1": 1,
+   "buf_2": 1,
+   "clkbuf_1": 19,
+   "inv_1": 6,
+   "maj3_1": 4,
+   "mux2_2": 2,
+   "nand2_1": 28,
+   "nand2b_1": 5,
+   "nand3_1": 5,
+   "nand4_1": 1,
+   "nor2_1": 17,
+   "nor2b_1": 13,
+   "nor3_1": 4,
+   "nor4_1": 3,
+   "o211ai_1": 3,
+   "o21ai_0": 21,
+   "o21ba_2": 1,
+   "o221ai_1": 2,
+   "o22ai_1": 4,
+   "o311a_1": 1,
+   "o311ai_0": 3,
+   "o31ai_1": 1,
+   "or3_1": 5,
+   "xnor2_1": 11,
+   "xor2_1": 10
+  },
+  "sta_rc": 1,
+  "setup_slack_ns": 1.336,
+  "hold_slack_ns": 0.191,
+  "setup_path": "Startpoint: OP[1] (input port clocked by vclk)\nEndpoint: R[6] (output port clocked by vclk)\nPath Group: vclk\nPath Type: max\n\n   Delay     Time   Description\n-----------------------------------------------------------\n   0.000    0.000   clock vclk (rise edge)\n   0.000    0.000   clock network delay (ideal)\n   0.000    0.000 v input external delay\n   0.009    0.009 v OP[1] (in)\n   0.140    0.149 v _345_/X (sky130_fd_sc_hd__clkbuf_1)\n   0.183    0.332 ^ _356_/Y (sky130_fd_sc_hd__nor2b_1)\n   0.130    0.462 v _367_/Y (sky130_fd_sc_hd__nand2_1)\n   0.097    0.559 ^ _352_/Y (sky130_fd_sc_hd__nand2_1)\n   0.198    0.757 ^ _353_/X (sky130_fd_sc_hd__xor2_1)\n   0.157    0.914 ^ _358_/Y (sky130_fd_sc_hd__xnor2_1)\n   0.065    0.979 v _359_/Y (sky130_fd_sc_hd__nor2_1)\n   0.172    1.151 v _360_/X (sky130_fd_sc_hd__a21o_1)\n   0.375    1.526 v _361_/X (sky130_fd_sc_hd__maj3_1)\n   0.077    1.603 ^ _362_/Y (sky130_fd_sc_hd__nand2_1)\n   0.071    1.674 v _363_/Y (sky130_fd_sc_hd__nand2_1)\n   0.377    2.051 v _364_/X (sky130_fd_sc_hd__maj3_1)\n   0.077    2.128 ^ _365_/Y (sky130_fd_sc_hd__nand2_1)\n   0.057    2.185 v _366_/Y (sky130_fd_sc_hd__nand2_1)\n   0.185    2.370 v _371_/X (sky130_fd_sc_hd__o21ba_2)\n   0.294    2.664 v _408_/X (sky130_fd_sc_hd__a211o_1)\n   0.000    2.664 v R[6] (out)\n            2.664   data arrival time\n\n   4.000    4.000   clock vclk (rise edge)\n   0.000    4.000   clock network delay (ideal)\n   0.000    4.000   clock reconvergence pessimism\n   0.000    4.000   output external delay\n            4.000   data required time\n-----------------------------------------------------------\n            4.000   data required time\n           -2.664   data arrival time\n-----------------------------------------------------------\n            1.336   slack (MET)\n\n\n",
+  "arrival_ns": 2.664,
+  "power_w": {
+   "internal": 4.53e-05,
+   "switching": 5.27e-05,
+   "leakage": 4.43e-10,
+   "total": 9.8e-05
+  },
+  "endpoints": "max_delay/setup group vclk\n\n                                     Required   Actual\nEndpoint                                Delay    Delay    Slack\n---------------------------------------------------------------\nR[6] (output)                           4.000    2.664    1.336 (MET)\nR[7] (output)                           4.000    2.614    1.386 (MET)\nR[5] (output)                           4.000    2.396    1.604 (MET)\nR[4] (output)                           4.000    1.993    2.007 (MET)\nR[3] (output)                           4.000    1.871    2.129 (MET)\nR[0] (output)                           4.000    1.525    2.475 (MET)\nR[2] (output)                           4.000    1.448    2.552 (MET)\nR[1] (output)                           4.000    1.432    2.568 (MET)\n\n",
+  "period_ns": 4.0,
+  "clock": null
+ },
+ "schem": [
+  "alu"
+ ],
+ "mutation": {
+  "total": 9,
+  "killed": 9,
+  "mutants": [
+   {
+    "file": "alu.sv",
+    "why": "carry-in stuck at one",
+    "killed": true,
+    "how": "checker (worked_example)"
+   },
+   {
+    "file": "alu.sv",
+    "why": "operands swapped in SUB",
+    "killed": true,
+    "how": "checker (worked_example)"
+   },
+   {
+    "file": "alu.sv",
+    "why": "arithmetic instead of logical right shift",
+    "killed": true,
+    "how": "checker (shift)"
+   },
+   {
+    "file": "alu.sv",
+    "why": "GREATER true for equal operands",
+    "killed": true,
+    "how": "checker (exhaustive_8bit)"
+   },
+   {
+    "file": "alu.sv",
+    "why": "LESS true for equal operands",
+    "killed": true,
+    "how": "checker (exhaustive_8bit)"
+   },
+   {
+    "file": "alu.sv",
+    "why": "shift amount loses its top bit",
+    "killed": true,
+    "how": "checker (shift)"
+   },
+   {
+    "file": "alu.sv",
+    "why": "undefined opcodes pass A",
+    "killed": true,
+    "how": "checker (undefined_opcodes)"
+   },
+   {
+    "file": "alu.sv",
+    "why": "XOR wired to the OR result",
+    "killed": true,
+    "how": "checker (worked_example)"
+   },
+   {
+    "file": "alu.sv",
+    "why": "EQUAL wired to the LESS result",
+    "killed": true,
+    "how": "checker (comparison)"
+   }
+  ]
+ }
+}

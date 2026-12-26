@@ -44,7 +44,7 @@
 
 This project implements a **parameterized 8-bit Arithmetic Logic Unit (ALU)** in **SystemVerilog**.
 
-The ALU takes two operands `a` and `b` and a 4-bit operation code `op`. It decodes the opcode, routes the operands through the matching functional unit (arithmetic, logic, shift or comparison) and returns the output on `result[WIDTH-1:0]`. The datapath width is controlled by a single parameter, `WIDTH` (default `8`), so the same RTL scales to other bit widths without edits.
+The ALU takes two operands `A` and `B` and a 4-bit operation code `OP`. It decodes the opcode, routes the operands through the matching functional unit (arithmetic, logic, shift or comparison) and returns the output on `R[WIDTH-1:0]`. The datapath width is controlled by a single parameter, `WIDTH` (default `8`), so the same RTL scales to other bit widths without edits.
 
 The design is purely **combinational**, written in a **synthesis-friendly** style, simulated with **Verilator**, inspected in **GTKWave** and synthesized with **Yosys**.
 
@@ -87,9 +87,8 @@ The design is purely **combinational**, written in a **synthesis-friendly** styl
 | **Description language** | SystemVerilog (RTL) |
 | **Logic style** | Combinational |
 | **Data width** | 8-bit, configurable through `WIDTH` |
-| **Inputs** | `a[WIDTH-1:0]`, `b[WIDTH-1:0]`, `op[3:0]` |
-| **Main output** | `result[WIDTH-1:0]` |
-| **Status flags** | `zero`, `carry`, `overflow` |
+| **Inputs** | `A[WIDTH-1:0]`, `B[WIDTH-1:0]`, `OP[3:0]` |
+| **Main output** | `R[WIDTH-1:0]` |
 | **Operations** | 10 (2 arithmetic, 3 logic, 2 shift, 3 comparison) |
 | **Functional units** | 4 (arithmetic, logic, shift, comparison) |
 | **Simulation** | Verilator |
@@ -111,57 +110,57 @@ Every CPU, microcontroller and digital signal processing datapath contains one o
 
 | Unit | Operation | Expression | Description |
 |:--|:--|:--|:--|
-| **Arithmetic** | `ADD` | `a + b` | Binary addition |
-| **Arithmetic** | `SUB` | `a - b` | Binary subtraction |
-| **Logic** | `AND` | `a & b` | Bitwise AND |
-| **Logic** | `OR` | `a \| b` | Bitwise OR |
-| **Logic** | `XOR` | `a ^ b` | Bitwise exclusive OR |
-| **Shift** | `SHL` | `a << n` | Logical left shift |
-| **Shift** | `SHR` | `a >> n` | Logical right shift |
-| **Comparison** | `EQUAL` | `a == b` | True when the operands are equal |
-| **Comparison** | `GREATER` | `a > b` | True when `a` is greater than `b` |
-| **Comparison** | `LESS` | `a < b` | True when `a` is less than `b` |
+| **Arithmetic** | `ADD` | `A + B` | Binary addition |
+| **Arithmetic** | `SUB` | `A - B` | Binary subtraction |
+| **Logic** | `AND` | `A & B` | Bitwise AND |
+| **Logic** | `OR` | `A \| B` | Bitwise OR |
+| **Logic** | `XOR` | `A ^ B` | Bitwise exclusive OR |
+| **Shift** | `LSHIFT` | `A << n` | Logical left shift |
+| **Shift** | `RSHIFT` | `A >> n` | Logical right shift |
+| **Comparison** | `EQUAL` | `A == B` | True when the operands are equal |
+| **Comparison** | `GREATER` | `A > B` | True when `A` is greater than `B` |
+| **Comparison** | `LESS` | `A < B` | True when `A` is less than `B` |
 
 ---
 
 ## Architecture
 
-The ALU is organized as an input interface, an operation decoder, four parallel functional units and a result-selection stage. `a` and `b` feed every functional unit at the same time, and `op` decides which unit's result reaches the output.
+The ALU is organized as an input interface, an operation decoder, four parallel functional units and a result-selection stage. `A` and `B` feed every functional unit at the same time, and `OP` decides which unit's result reaches the output.
 
 #### Block diagram
 
 ```text
             +---------------------+
- a[7:0] --->|  ARITHMETIC UNIT    |---+
+ A[7:0] --->|  ARITHMETIC UNIT    |---+
             |  ADD, SUB           |   |
             +---------------------+   |
             +---------------------+   |      +--------------------+
- b[7:0] --->|  LOGIC UNIT         |---+----->|  RESULT SELECTION  |----> result[WIDTH-1:0]
-            |  AND, OR, XOR       |   |      |  case (op)         |
+ B[7:0] --->|  LOGIC UNIT         |---+----->|  RESULT SELECTION  |----> R[WIDTH-1:0]
+            |  AND, OR, XOR       |   |      |  case (OP)         |
             +---------------------+   |      +--------------------+
             +---------------------+   |                ^
- (a and b   |  SHIFT UNIT         |---+                |
-  feed all  |  SHL, SHR     |   |        +-----------------+
+ (A and B   |  SHIFT UNIT         |---+                |
+  feed all  |  LSHIFT, RSHIFT     |   |        +-----------------+
   units)    +---------------------+   |        |   OPERATION     |
             +---------------------+   |        |   DECODER       |
             |  COMPARISON UNIT    |---+        +-----------------+
             |  EQUAL, GT, LT      |                     ^
             +---------------------+                     |
-                                                    op[3:0]
+                                                    OP[3:0]
 ```
 
 #### Data flow
 
 ```mermaid
 flowchart TB
-    IN["INPUT INTERFACE<br/>a[7:0], b[7:0], op[3:0]"]
+    IN["INPUT INTERFACE<br/>A[7:0], B[7:0], OP[3:0]"]
     DEC["OPERATION DECODER<br/>decode OP"]
     AU["ARITHMETIC UNIT<br/>ADD, SUB"]
     LU["LOGIC UNIT<br/>AND, OR, XOR"]
-    SU["SHIFT UNIT<br/>SHL, SHR"]
+    SU["SHIFT UNIT<br/>LSHIFT, RSHIFT"]
     CU["COMPARISON UNIT<br/>EQUAL, GREATER, LESS"]
-    SEL["RESULT SELECTION<br/>case (op)"]
-    OUT["result[WIDTH-1:0]"]
+    SEL["RESULT SELECTION<br/>case (OP)"]
+    OUT["R[WIDTH-1:0]"]
 
     IN --> DEC
     IN --> AU
@@ -189,30 +188,30 @@ flowchart TB
 
 | # | Block | Role |
 |:-:|:--|:--|
-| `01` | **Input Interface** | Accepts `a[7:0]`, `b[7:0]` and `op[3:0]` |
-| `02` | **Operation Decoder** | Decodes `op` to select the required ALU operation |
+| `01` | **Input Interface** | Accepts `A[7:0]`, `B[7:0]` and `OP[3:0]` |
+| `02` | **Operation Decoder** | Decodes `OP` to select the required ALU operation |
 | `03` | **Arithmetic Unit** | Addition (`ADD`) and subtraction (`SUB`) |
 | `04` | **Logic Unit** | Bitwise `AND`, `OR` and `XOR` |
-| `05` | **Shift Unit** | Logical left shift (`SHL`) and right shift (`SHR`) |
+| `05` | **Shift Unit** | Logical left shift (`LSHIFT`) and right shift (`RSHIFT`) |
 | `06` | **Comparison Unit** | Equal (`EQUAL`), greater than (`GREATER`) and less than (`LESS`) |
 | `07` | **Result Selection** | A `case` statement selects the output of the requested operation |
 | `08` | **Parameterized RTL** | `WIDTH = 8` parameter enables a scalable datapath |
 | `09` | **Testbench & Simulation** | Applies test vectors and checks arithmetic, logic, shift and comparison outputs |
 | `10` | **Waveform Analysis & Synthesis** | Inspects waveforms in GTKWave and synthesizes the RTL with Yosys |
 
-> **Final design block:** `a + b + op -> ALU -> result[WIDTH-1:0]`
+> **Final design block:** `A + B + OP -> ALU -> R[WIDTH-1:0]`
 
 ---
 
 ## Functional Description
 
 #### Arithmetic unit
-Performs addition (`ADD`) and subtraction (`SUB`) of `a` and `b`. The result is `WIDTH` bits wide.
+Performs addition (`ADD`) and subtraction (`SUB`) of `A` and `B`. The result is `WIDTH` bits wide.
 
 #### Logic unit
-Performs bitwise `AND`, `OR` and `XOR` between `a` and `b`. Each result bit depends only on the bits at the same position in the two operands.
+Performs bitwise `AND`, `OR` and `XOR` between `A` and `B`. Each result bit depends only on the bits at the same position in the two operands.
 
-| `a` bit | `b` bit | `AND` | `OR` | `XOR` |
+| `A` bit | `B` bit | `AND` | `OR` | `XOR` |
 |:-:|:-:|:-:|:-:|:-:|
 | 0 | 0 | 0 | 0 | 0 |
 | 0 | 1 | 0 | 1 | 1 |
@@ -220,13 +219,13 @@ Performs bitwise `AND`, `OR` and `XOR` between `a` and `b`. Each result bit depe
 | 1 | 1 | 1 | 1 | 0 |
 
 #### Shift unit
-Performs a logical left shift (`SHL`) and a logical right shift (`SHR`). Logical shifts fill the vacated bit positions with zeros.
+Performs a logical left shift (`LSHIFT`) and a logical right shift (`RSHIFT`). Logical shifts fill the vacated bit positions with zeros.
 
 #### Comparison unit
-Compares `a` and `b` and reports whether they are equal (`EQUAL`), whether `a` is greater (`GREATER`) or whether `a` is smaller (`LESS`).
+Compares `A` and `B` and reports whether they are equal (`EQUAL`), whether `A` is greater (`GREATER`) or whether `A` is smaller (`LESS`).
 
 #### Result selection
-The outputs of all four units are available at the same time. A `case` statement on `op` selects the result of the requested operation and drives it onto `result[WIDTH-1:0]`.
+The outputs of all four units are available at the same time. A `case` statement on `OP` selects the result of the requested operation and drives it onto `R[WIDTH-1:0]`.
 
 ---
 
@@ -236,42 +235,39 @@ The outputs of all four units are available at the same time. A `case` statement
 
 | Parameter | Default | Description |
 |:--|:-:|:--|
-| `WIDTH` | `8` | Datapath width in bits. Controls the width of `a`, `b` and `result`. |
+| `WIDTH` | `8` | Datapath width in bits. Controls the width of `A`, `B` and `R`. |
 
 #### Ports
 
 | Port | Direction | Width | Description |
 |:--|:-:|:-:|:--|
-| `a` | Input | `[WIDTH-1:0]` | First operand |
-| `b` | Input | `[WIDTH-1:0]` | Second operand |
-| `op` | Input | `[3:0]` | Operation select code |
-| `result` | Output | `[WIDTH-1:0]` | Result of the selected operation |
-| `zero` | Output | `1` | High when `result` is zero |
-| `carry` | Output | `1` | Carry-out for addition; borrow indicator for subtraction |
-| `overflow` | Output | `1` | Signed arithmetic overflow indicator |
+| `A` | Input | `[WIDTH-1:0]` | First operand |
+| `B` | Input | `[WIDTH-1:0]` | Second operand |
+| `OP` | Input | `[3:0]` | Operation select code |
+| `R` | Output | `[WIDTH-1:0]` | Result of the selected operation |
 
-The design is combinational, so it has no clock or reset port. `result` updates whenever `a`, `b` or `op` changes.
+The design is combinational, so it has no clock or reset port. `R` updates whenever `A`, `B` or `OP` changes.
 
 #### Opcode map
 
-| Operation | `op[3:0]` |
+| Operation | `OP[3:0]` |
 |:--|:-:|
-| `ADD` | `0000` |
-| `SUB` | `0001` |
-| `AND` | `0010` |
-| `OR` | `0011` |
-| `XOR` | `0100` |
-| `SHL` | `0101` |
-| `SHR` | `0110` |
-| `EQUAL` | `0111` |
-| `GREATER` | `1000` |
-| `LESS` | `1001` |
+| `ADD` | `4'b0000` |
+| `SUB` | `4'b0001` |
+| `AND` | `4'b0010` |
+| `OR` | `4'b0011` |
+| `XOR` | `4'b0100` |
+| `LSHIFT` | `4'b0101` |
+| `RSHIFT` | `4'b0110` |
+| `EQUAL` | `4'b0111` |
+| `GREATER` | `4'b1000` |
+| `LESS` | `4'b1001` |
 
 ---
 
 ## Parameterization
 
-The `WIDTH` parameter sets the size of `a`, `b` and `result` in one place, so the whole datapath scales together.
+The `WIDTH` parameter sets the size of `A`, `B` and `R` in one place, so the whole datapath scales together.
 
 | `WIDTH` | Operand size | Unsigned operand range |
 |:-:|:--|:--|
@@ -279,28 +275,25 @@ The `WIDTH` parameter sets the size of `a`, `b` and `result` in one place, so th
 | `16` | 16-bit | `0` to `65,535` |
 | `32` | 32-bit | `0` to `4,294,967,295` |
 
-The RTL requires `WIDTH >= 2`. The 1662-vector regression is run at WIDTH=8 only. Override the parameter when instantiating the ALU:
+Override it when instantiating the ALU:
 
 ```systemverilog
-alu8 #(.WIDTH(16)) u_alu16 (
-    .a(a), .b(b), .op(op), .result(r),
-    .zero(zero), .carry(carry), .overflow(overflow)
-);
+alu #(.WIDTH(16)) u_alu16 (.A(a), .B(b), .OP(op), .R(r));
 ```
 
 ---
 
 ## How It Works
 
-1. **Apply inputs.** The operands `a` and `b` and the opcode `op` are driven onto the input interface.
-2. **Decode.** The operation decoder reads `op` and identifies the requested operation.
-3. **Compute.** The arithmetic, logic, shift and comparison units evaluate their operations on `a` and `b`.
-4. **Select.** A `case` statement on `op` passes the result of the requested operation to the output.
-5. **Output.** The selected value appears on `result[WIDTH-1:0]`.
+1. **Apply inputs.** The operands `A` and `B` and the opcode `OP` are driven onto the input interface.
+2. **Decode.** The operation decoder reads `OP` and identifies the requested operation.
+3. **Compute.** The arithmetic, logic, shift and comparison units evaluate their operations on `A` and `B`.
+4. **Select.** A `case` statement on `OP` passes the result of the requested operation to the output.
+5. **Output.** The selected value appears on `R[WIDTH-1:0]`.
 
 #### Worked example
 
-Inputs: `a = 25`, `b = 10`.
+Expected results for `A = 25` (`8'b0001_1001`) and `B = 10` (`8'b0000_1010`):
 
 | Operation | Expected result |
 |:--|:--|
@@ -319,49 +312,25 @@ Inputs: `a = 25`, `b = 10`.
 
 ```text
 parameterized-8-bit-alu/
-├── assets/
-├── docs/
-├── specification/
-├── rtl/alu8.sv
-├── verification/
-│   ├── tb_alu8.sv
-│   ├── check_model.py
-│   ├── run_sim.sh
-│   └── cocotb/
-├── synthesis/
-│   ├── run_synth.sh
-│   ├── alu8_netlist.v
-│   ├── stat.txt
-│   └── yosys.log
-├── screenshots/
-├── scripts/
-├── project.json
+├── rtl/
+│   └── alu.sv              # Parameterized ALU core
+├── tb/
+│   └── alu_tb.sv           # Self-checking testbench
+├── sim/
+│   └── waves.vcd           # Generated waveform dump
+├── synth/
+│   ├── synth.ys            # Yosys synthesis script
+│   ├── alu_netlist.v       # Gate-level netlist
+│   └── synth_report.txt    # Yosys stat report
+├── sta/
+│   ├── sta.tcl             # OpenSTA script (sky130, 4 ns clock)
+│   └── reports/            # Setup, hold, slack and power reports
+├── schem/
+│   └── alu.svg             # Gate-level schematic
+├── results.json            # All measured results in one file
 ├── LICENSE
 └── README.md
 ```
-
-## Verification Screenshots
-
-### Verification Results
-
-![Verilator Lint](screenshots/01_lint_clean.png)
-![RTL Simulation](screenshots/02_simulation_pass.png)
-![GTKWave Waveform](screenshots/03_waveform.png)
-![Python Validation](screenshots/04_validation_pass.png)
-![Cocotb Regression](screenshots/05_cocotb_pass.png)
-
-### Synthesis and Gate-Level Results
-
-![Yosys Statistics](screenshots/08_yosys_stat.png)
-![RTL Schematic](screenshots/09_schematic.png)
-![Gate-Level Simulation](screenshots/10_gate_level_pass.png)
-
-### EDA Playground
-
-The EDA Playground version uses a separate copy of the testbench without CSV output.
-
-![EDA Playground](screenshots/27_eda_playground.png)
-![GitHub Repository](screenshots/28_github_repo.png)
 
 ---
 
@@ -385,58 +354,44 @@ The EDA Playground version uses a separate copy of the testbench without CSV out
 | Verilator | RTL simulation | 5.x or later |
 | GTKWave | Waveform viewer | Any recent |
 | Yosys | RTL synthesis | Any recent |
-| Icarus Verilog | Cross-check and gate-level simulation | 12.0 used |
-| Python 3 and cocotb | Reference model and regression | cocotb 1.9.2 |
-| g++ and make | Build for Verilator | Any recent |
 
 ```bash
 # Ubuntu / Debian
 sudo apt update
-sudo apt install verilator iverilog gtkwave yosys python3 g++ make
+sudo apt install verilator gtkwave yosys
 ```
 
 #### 1. Clone
 
 ```bash
-git clone https://github.com/FLASHICON/parameterized-8-bit-alu.git
+git clone https://github.com/dhruvalmistry2007/parameterized-8-bit-alu.git
 cd parameterized-8-bit-alu
 ```
 
 #### 2. Simulate
 
 ```bash
-bash verification/run_sim.sh
+verilator --binary --trace -Wall --top-module alu_tb rtl/alu.sv tb/alu_tb.sv
+./obj_dir/Valu_tb
 ```
 
 #### 3. View waveforms
 
 ```bash
-gtkwave verification/waveform.vcd
+gtkwave sim/waves.vcd
 ```
 
 #### 4. Synthesize
 
 ```bash
-bash synthesis/run_synth.sh
+yosys -p "read_verilog -sv rtl/alu.sv; synth -top alu; stat; write_verilog synth/alu_netlist.v"
 ```
 
 ---
 
 ## Verification
 
-
-**Regression summary:** 1662 test vectors passed with 0 failures.
-
-| Verification method | Result |
-|---|---|
-| Verilator simulation | PASS (1662/1662) |
-| Icarus Verilog simulation | PASS (1662/1662) |
-| Cocotb regression | PASS |
-| Python model validation | PASS (1662/1662) |
-| Gate-level simulation | PASS (1662/1662) |
-| Verilator lint | PASS (0 warnings) |
-
-The testbench applies directed and 1000 random test vectors to the ALU and checks the outputs of every functional unit. Results are then inspected as waveforms in GTKWave.
+The testbench applies test vectors to the ALU and checks the outputs of every functional unit. Results are then inspected as waveforms in GTKWave.
 
 ```mermaid
 flowchart LR
@@ -468,39 +423,39 @@ flowchart LR
 | Arithmetic | Wrap-around on underflow | `10 - 25` | `241` |
 | Logic | Mixed bit patterns | `25 & 10`, `25 \| 10`, `25 ^ 10` | `8`, `27`, `19` |
 | Logic | All zeros and all ones | `0` and `255` | Per truth table |
-| Shift | Zero fill on vacated bits | Left and right shift of `a` | Zeros shifted in |
-| Comparison | Equal operands | `a = b` | `EQUAL` true |
-| Comparison | `a` greater than `b` | `25` vs `10` | `GREATER` true |
-| Comparison | `a` less than `b` | `10` vs `25` | `LESS` true |
+| Shift | Zero fill on vacated bits | Left and right shift of `A` | Zeros shifted in |
+| Comparison | Equal operands | `A = B` | `EQUAL` true |
+| Comparison | `A` greater than `B` | `25` vs `10` | `GREATER` true |
+| Comparison | `A` less than `B` | `10` vs `25` | `LESS` true |
 | Comparison | Boundary values | `0` vs `255` | `LESS` true |
 
 #### Coverage matrix
 
 | Unit | Operations checked | Result |
 |:--|:--|:-:|
-| Arithmetic | `ADD`, `SUB` | PASS |
-| Logic | `AND`, `OR`, `XOR` | PASS |
-| Shift | `SHL`, `SHR` | PASS |
-| Comparison | `EQUAL`, `GREATER`, `LESS` | PASS |
+| Arithmetic | `ADD`, `SUB` | `PASS` |
+| Logic | `AND`, `OR`, `XOR` | `PASS` |
+| Shift | `LSHIFT`, `RSHIFT` | `PASS` |
+| Comparison | `EQUAL`, `GREATER`, `LESS` | `PASS` |
 
 #### Waveform analysis checklist
 
 | Signal | What to confirm |
 |:--|:--|
-| `op` | Each opcode is applied in turn |
-| `a`, `b` | Operand values change as the test vectors are applied |
-| `result` | Output matches the expected value for the active `op` |
-| Switching | `result` updates as soon as an input changes, with no clock needed |
+| `OP` | Each opcode is applied in turn |
+| `A`, `B` | Operand values change as the test vectors are applied |
+| `R` | Output matches the expected value for the active `OP` |
+| Switching | `R` updates as soon as an input changes, with no clock needed |
 
 ---
 
 ## Synthesis
 
-The RTL is synthesized with **Yosys**. The flow reads the SystemVerilog source, elaborates the design hierarchy, maps it to generic logic cells, prints a cell statistics report and writes the gate-level netlist. The netlist and the report are stored in [`synthesis/`](synthesis/).
+The RTL is synthesized with **Yosys**. The flow reads the SystemVerilog source, elaborates the design hierarchy, maps it to generic logic cells, prints a cell statistics report and writes the gate-level netlist. The netlist and the report are stored in [`synth/`](synth/).
 
 ```mermaid
 flowchart LR
-    A["read_verilog -sv"] --> B["synth -top alu8"] --> C["stat"] --> D["write_verilog"]
+    A["read_verilog -sv"] --> B["synth -top alu"] --> C["stat"] --> D["write_verilog"]
 
     classDef step fill:#0f172a,stroke:#38bdf8,color:#e2e8f0,stroke-width:1.5px;
     class A,B,C,D step;
@@ -509,7 +464,7 @@ flowchart LR
 | Step | Command | Purpose |
 |:--|:--|:--|
 | Read | `read_verilog -sv` | Loads the SystemVerilog RTL |
-| Synthesize | `synth -top alu8 -flatten; abc -g AND,NAND,OR,NOR,XOR,XNOR` | Elaborates and maps the design to generic gates |
+| Synthesize | `synth -top alu` | Elaborates and maps the design to generic gates |
 | Report | `stat` | Prints cell and wire statistics |
 | Export | `write_verilog` | Writes the gate-level netlist |
 
@@ -517,19 +472,12 @@ flowchart LR
 
 | Metric | Value |
 |:--|:-:|
-| Top module | `alu8` |
+| Top module | `alu` |
 | Data width | `8` |
-| Total cells | `370` |
-| AND gates | `105` |
-| NAND gates | `177` |
-| NOR gates | `17` |
-| NOT gates | `15` |
-| OR gates | `44` |
-| XNOR gates | `7` |
-| XOR gates | `5` |
-| Wires / wire bits | `369 / 395` |
-| Logic depth / critical path | Not measured |
-| Area | Not measured (no physical library) |
+| Total cells | 215 (sky130 HD) / 272 (generic Yosys) |
+| Wires / wire bits | 269 / 295 (generic Yosys) |
+| Logic depth / critical path | 16 cells, 2.664 ns (OP[1] to R[6]) |
+| Area | 1,224.9 µm² (sky130 HD) |
 
 ---
 
@@ -544,7 +492,7 @@ flowchart LR
 | **Verification** | Simulation-based, with directed test vectors and waveform inspection |
 
 #### Current limitations
-- Regression covers WIDTH=8 only
+- No status flags such as carry, overflow or zero
 - No pipelining, so the output is a direct combinational function of the inputs
 - Verified through simulation only, with no formal verification
 
@@ -567,15 +515,12 @@ flowchart LR
 Override `WIDTH` when instantiating the ALU:
 
 ```systemverilog
-alu8 #(.WIDTH(32)) u_alu32 (
-    .a(a), .b(b), .op(op), .result(r),
-    .zero(zero), .carry(carry), .overflow(overflow)
-);
+alu #(.WIDTH(32)) u_alu32 (.A(a), .B(b), .OP(op), .R(r));
 ```
 
 #### Add a new operation
 
-1. Pick an unused `op[3:0]` code and add it to the opcode map.
+1. Pick an unused `OP[3:0]` code and add it to the opcode map.
 2. Implement the new operation in the matching functional unit.
 3. Add the new case to the result-selection `case` statement.
 4. Add test vectors for it in the testbench and re-run the simulation.
@@ -587,10 +532,10 @@ alu8 #(.WIDTH(32)) u_alu32 (
 | Problem | Likely cause | Fix |
 |:--|:--|:--|
 | `--binary` option not recognized | Verilator version is older than 5.x | Upgrade Verilator to 5.x or later |
-| `waveform.vcd` is not generated | Tracing is not enabled | Build with `--trace` and make sure the testbench calls `$dumpfile` and `$dumpvars` |
-| Yosys cannot find the top module | `-top` name does not match the module name | Use the exact module name `alu8` from `rtl/alu8.sv` |
+| `waves.vcd` is not generated | Tracing is not enabled | Build with `--trace` and make sure the testbench calls `$dumpfile` and `$dumpvars` |
+| Yosys cannot find the top module | `-top` name does not match the module name | Use the exact module name from `rtl/alu.sv` |
 | Simulation fails to start | Testbench top name mismatch | Make sure `--top-module` matches the testbench module name |
-| Unexpected result on `SUB` | Operand ordering or unsigned wrap-around | Check the `a - b` order and remember results wrap at `WIDTH` bits |
+| Unexpected result on `SUB` | Operand ordering or unsigned wrap-around | Check the `A - B` order and remember results wrap at `WIDTH` bits |
 
 ---
 
@@ -603,7 +548,7 @@ An ALU has no need to hold state, so a combinational design keeps the logic simp
 A single `WIDTH` parameter lets the same RTL serve 8, 16, 32-bit or any other datapath, with no code changes.
 
 **Does it have carry or overflow flags?**
-Yes. The ALU provides zero, carry and overflow output flags.
+Not in this version. Status flags are listed under Future Work.
 
 **Why Verilator, GTKWave and Yosys?**
 They are free, open-source tools that cover simulation, waveform viewing and synthesis, so the whole project can be reproduced without licenses.
@@ -648,10 +593,11 @@ flowchart LR
 
 ## Future Work
 
-- Add exhaustive automated regression for additional parameter widths
+- Add carry, overflow and zero status flags
 - Add arithmetic right shift and rotate operations
 - Add a multiplier unit
 - Add a registered (pipelined) output variant
+- Add self-checking randomized tests
 - Run the design through an RTL-to-GDSII flow (OpenLane)
 
 ---
@@ -677,23 +623,13 @@ This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) f
 
 ---
 
-## Project Links
-
-- [Project Website](https://flashicon-first-project-of-dhruvalmistry.netlify.app)
-- [EDA Playground](https://www.edaplayground.com/x/pKFW)
-- [GitHub Repository](https://github.com/FLASHICON/parameterized-8-bit-alu)
-
----
-
 ## Author
 
 <div align="center">
 
 **Dhruval Mistry**
 
-[LinkedIn](https://www.linkedin.com/in/dhruvalmistry07/)
-
-[![GitHub](https://img.shields.io/badge/GitHub-dhruvalmistry07-38bdf8?style=for-the-badge&logo=github&labelColor=0a0e17)](https://github.com/dhruvalmistry07)
+[![GitHub](https://img.shields.io/badge/GitHub-dhruvalmistry2007-38bdf8?style=for-the-badge&logo=github&labelColor=0a0e17)](https://github.com/dhruvalmistry2007)
 
 <br/>
 

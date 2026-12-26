@@ -1,0 +1,24 @@
+# sky130 mapping. Run from the repository root:  yosys -s synth/sky130.ys
+read_verilog -sv  rtl/alu.sv
+read_liberty -overwrite -setattr liberty_cell -lib lib/sky130hd_tt.lib
+hierarchy -check -top alu
+proc
+flatten
+opt -full
+fsm
+memory
+opt -full
+techmap
+opt -fast
+abc
+opt -fast
+dfflibmap -liberty lib/sky130hd_tt.lib -dont_use sky130_fd_sc_hd__probe_p_8 -dont_use sky130_fd_sc_hd__probec_p_8 -dont_use sky130_fd_sc_hd__lpflow_* -dont_use sky130_fd_sc_hd__clkdlybuf* -dont_use sky130_fd_sc_hd__dlygate* -dont_use sky130_fd_sc_hd__dlymetal* -dont_use sky130_fd_sc_hd__ebufn* -dont_use sky130_fd_sc_hd__einv* -dont_use sky130_fd_sc_hd__sdf* -dont_use sky130_fd_sc_hd__dlclkp* -dont_use sky130_fd_sc_hd__sdlclkp*
+opt_clean
+abc -D 4000 -constr synth/abc.constr -liberty lib/sky130hd_tt.lib -dont_use sky130_fd_sc_hd__probe_p_8 -dont_use sky130_fd_sc_hd__probec_p_8 -dont_use sky130_fd_sc_hd__lpflow_* -dont_use sky130_fd_sc_hd__clkdlybuf* -dont_use sky130_fd_sc_hd__dlygate* -dont_use sky130_fd_sc_hd__dlymetal* -dont_use sky130_fd_sc_hd__ebufn* -dont_use sky130_fd_sc_hd__einv* -dont_use sky130_fd_sc_hd__sdf* -dont_use sky130_fd_sc_hd__dlclkp* -dont_use sky130_fd_sc_hd__sdlclkp*
+opt_clean
+hilomap -singleton -hicell sky130_fd_sc_hd__conb_1 HI -locell sky130_fd_sc_hd__conb_1 LO
+insbuf -buf sky130_fd_sc_hd__buf_2 A X
+opt_clean -purge
+check
+tee -o synth/sky130_stat.txt stat -liberty lib/sky130hd_tt.lib
+write_verilog -noattr -noexpr -nohex -nodec synth/alu_sky130.v
