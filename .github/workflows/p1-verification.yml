@@ -1,0 +1,86 @@
+name: P1 ALU Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: p1-verification-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Lint, simulation, exhaustive regression, mutation, Cocotb and synthesis
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install open-source EDA tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y verilator iverilog yosys python3 python3-pip make g++ pkg-config
+
+      - name: Install pinned Cocotb
+        run: python3 -m pip install --break-system-packages -r verification/cocotb/requirements.txt
+
+      - name: Print tool versions
+        run: |
+          verilator --version
+          iverilog -V
+          yosys -V
+          python3 --version
+          python3 -c "import cocotb; print('Cocotb', cocotb.__version__)"
+
+      - name: Run Verilator lint and directed regression
+        run: bash verification/run_sim.sh
+
+      - name: Run Icarus Verilog cross-check
+        run: |
+          iverilog -g2012 -s tb_alu8 -o /tmp/p1_alu_icarus.vvp rtl/alu8.sv verification/tb_alu8.sv
+          vvp /tmp/p1_alu_icarus.vvp | tee verification/simulation_icarus.log
+          grep -q '^ALU TEST PASSED$' verification/simulation_icarus.log
+
+      - name: Run exhaustive parameter-width regression
+        run: bash verification/run_exhaustive.sh
+
+      - name: Run RTL mutation testing
+        run: python3 scripts/mutation_test.py
+
+      - name: Run Cocotb regression
+        working-directory: verification/cocotb
+        run: make SIM=verilator
+
+      - name: Run generic Yosys synthesis
+        run: yosys -s synth/synth.ys
+
+      - name: Check repository documentation
+        run: python3 scripts/check_readme.py
+
+      - name: Upload P1 verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p1-verification-evidence
+          if-no-files-found: warn
+          retention-days: 30
+          path: |
+            verification/lint.log
+            verification/simulation.log
+            verification/simulation_icarus.log
+            verification/tb_validation.log
+            verification/exhaustive.log
+            verification/mutation_results.json
+            verification/validation-results.csv
+            verification/waveform.vcd
+            verification/cocotb/results.xml
+            synth/synth_report.txt
+            synth/alu_netlist.v
